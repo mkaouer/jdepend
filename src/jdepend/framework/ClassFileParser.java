@@ -29,7 +29,10 @@ public class ClassFileParser extends AbstractParser {
     public static final int CONSTANT_NAMEANDTYPE = 12;
     public static final int CONSTANT_METHOD_HANDLE = 15;
     public static final int CONSTANT_METHOD_TYPE = 16;
+    public static final int CONSTANT_DYNAMIC = 17;
     public static final int CONSTANT_INVOKEDYNAMIC = 18;
+    public static final int CONSTANT_MODULE = 19;
+    public static final int CONSTANT_PACKAGE = 20;
 
     public static final char CLASS_DESCRIPTOR = 'L';
     public static final int ACC_INTERFACE = 0x200;
@@ -272,12 +275,15 @@ public class ClassFileParser extends AbstractParser {
         case (ClassFileParser.CONSTANT_CLASS):
         case (ClassFileParser.CONSTANT_STRING):
         case (ClassFileParser.CONSTANT_METHOD_TYPE):
+        case (ClassFileParser.CONSTANT_MODULE):
+        case (ClassFileParser.CONSTANT_PACKAGE):
             result = new Constant(tag, in.readUnsignedShort());
             break;
         case (ClassFileParser.CONSTANT_FIELD):
         case (ClassFileParser.CONSTANT_METHOD):
         case (ClassFileParser.CONSTANT_INTERFACEMETHOD):
         case (ClassFileParser.CONSTANT_NAMEANDTYPE):
+        case (ClassFileParser.CONSTANT_DYNAMIC):
         case (ClassFileParser.CONSTANT_INVOKEDYNAMIC):
             result = new Constant(tag, in.readUnsignedShort(), in
                     .readUnsignedShort());
