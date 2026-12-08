@@ -200,7 +200,14 @@
     <mkdir dir="${dist.dir}"/>
 
     <jar destfile="${dist.dir}/${dist.name}.jar"
-         basedir="${build.dir}" />
+         basedir="${build.dir}"
+         includes="jdepend/**"
+         excludes="**/*Test*.class,**/Example*.class,**/p?/**,**/ProfilingHarness.class">
+      <manifest>
+        <attribute name="Main-Class" value="jdepend.textui.JDepend"/>
+        <attribute name="Implementation-Version" value="${version}"/>
+      </manifest>
+    </jar>
 
   </target>
 
@@ -211,9 +218,9 @@
     <copy todir="${package.dir}">
       <fileset dir="${basedir}">
         <include name="build.xml"/>
-        <include name="README"/>
-        <include name="CHANGES"/>
-        <include name="LICENSE"/>
+        <include name="README.md"/>
+        <include name="CHANGELOG.md"/>
+        <include name="LICENSE.md"/>
       </fileset>
     </copy>
 
@@ -258,7 +265,9 @@
   <target name="clean"
           description="Deletes all build artifacts">
     <delete dir="${build.dir}"/>
-    <delete dir="${dist.dir}"/>
+    <!-- dist/ holds checked-in release archives, so only remove local output -->
+    <delete dir="${package.dir}"/>
+    <delete file="${dist.dir}/${dist.name}.jar"/>
   </target>
 
 </project>
