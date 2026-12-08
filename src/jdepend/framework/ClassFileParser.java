@@ -396,17 +396,17 @@ public class ClassFileParser extends AbstractParser {
     }
 
     private void addAnnotationsReferences() throws IOException {
-        for (int j = 1; j < attributes.length; j++) {
+        for (int j = 0; j < attributes.length; j++) {
             if ("RuntimeVisibleAnnotations".equals(attributes[j].name)) {
                 addAnnotationReferences(attributes[j]);
             }
         }
-        for (int j = 1; j < fields.length; j++) {
+        for (int j = 0; j < fields.length; j++) {
         	if (fields[j]._runtimeVisibleAnnotations != null) {
         		addAnnotationReferences(fields[j]._runtimeVisibleAnnotations);
         	}
         }
-        for (int j = 1; j < methods.length; j++) {
+        for (int j = 0; j < methods.length; j++) {
         	if (methods[j]._runtimeVisibleAnnotations != null) {
         		addAnnotationReferences(methods[j]._runtimeVisibleAnnotations);
         	}
@@ -462,7 +462,12 @@ public class ClassFileParser extends AbstractParser {
     			
     		case 'c':
     			int classInfoIndex = u2(data, index);
-    			addImport(getPackageName(toUTF8(classInfoIndex).substring(1)));
+    			String type = toUTF8(classInfoIndex);
+    			// strip array dimensions; skip primitives and void
+    			type = type.substring(type.lastIndexOf('[') + 1);
+    			if (type.length() > 1 && type.charAt(0) == CLASS_DESCRIPTOR) {
+    				addImport(getPackageName(type.substring(1)));
+    			}
     			index += 2;
     			break;
     			
