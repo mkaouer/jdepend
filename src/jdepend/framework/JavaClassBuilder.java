@@ -123,11 +123,18 @@ public class JavaClassBuilder {
             if (fileManager.acceptClassFileName(e.getName())) {
                 InputStream is = null;
                 try {
-	                is = new BufferedInputStream(file.getInputStream(e));
+                    is = new BufferedInputStream(file.getInputStream(e));
                     JavaClass jc = parser.parse(is);
                     javaClasses.add(jc);
+                } catch (IOException ioe) {
+                    // report and carry on, so one bad entry does not
+                    // discard the rest of the archive
+                    System.err.println("\n" + file.getName() + "!"
+                            + e.getName() + ": " + ioe.getMessage());
                 } finally {
-                    is.close();
+                    if (is != null) {
+                        is.close();
+                    }
                 }
             }
         }
