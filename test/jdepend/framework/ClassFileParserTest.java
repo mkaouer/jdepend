@@ -2,6 +2,8 @@ package jdepend.framework;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -172,6 +174,38 @@ public class ClassFileParserTest extends JDependTestCase {
 
     }
     
+    @Retention(RetentionPolicy.RUNTIME)
+    @interface RuntimeClassValue {
+        Class<?> value();
+    }
+
+    interface AnnotatedFirstMethod {
+        @java.beans.Transient
+        int getValue();
+    }
+
+    @RuntimeClassValue(java.util.zip.ZipEntry[].class)
+    static class ArrayClassValue {
+    }
+
+    public void testAnnotationOnFirstMethod() throws IOException {
+        JavaClass clazz = parseTestClass("AnnotatedFirstMethod");
+        assertTrue(clazz.getImportedPackages().contains(
+                new JavaPackage("java.beans")));
+    }
+
+    public void testArrayClassInAnnotation() throws IOException {
+        Collection imports = parseTestClass("ArrayClassValue")
+                .getImportedPackages();
+        assertTrue(imports.contains(new JavaPackage("java.util.zip")));
+        assertFalse(imports.contains(new JavaPackage("Ljava.util.zip")));
+    }
+
+    private JavaClass parseTestClass(String nestedName) throws IOException {
+        return parser.parse(new File(getBuildDir() + getPackageSubDir()
+                + "ClassFileParserTest$" + nestedName + ".class"));
+    }
+
     public void testExampleClassFileFromTimDrury() throws IOException {
         // see http://github.com/clarkware/jdepend/issues#issue/1
         parser.parse(ClassFileParser.class.getResourceAsStream("/data/example_class1.bin"));
