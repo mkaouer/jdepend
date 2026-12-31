@@ -123,15 +123,34 @@ public class JavaClassBuilder {
             if (fileManager.acceptClassFileName(e.getName())) {
                 InputStream is = null;
                 try {
-	                is = new BufferedInputStream(file.getInputStream(e));
+                    is = new BufferedInputStream(file.getInputStream(e));
                     JavaClass jc = parser.parse(is);
                     javaClasses.add(jc);
+                } catch (IOException ioe) {
+                    reportBadEntry(file, e, ioe);
+                } catch (RuntimeException re) {
+                    // malformed class bytes can surface as unchecked
+                    // exceptions from the parser
+                    reportBadEntry(file, e, re);
                 } finally {
-                    is.close();
+                    if (is != null) {
+                        try {
+                            is.close();
+                        } catch (IOException ioe) {
+                            reportBadEntry(file, e, ioe);
+                        }
+                    }
                 }
             }
         }
 
         return javaClasses;
+    }
+
+    // report and carry on, so one bad entry does not discard the
+    // rest of the archive
+    private void reportBadEntry(JarFile file, ZipEntry e, Exception ex) {
+        System.err.println("\n" + file.getName() + "!" + e.getName() + ": "
+                + ex);
     }
 }

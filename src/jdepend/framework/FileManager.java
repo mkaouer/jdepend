@@ -67,6 +67,13 @@ public class FileManager {
             return false;
         }
 
+        // module descriptors are not classes, and the versioned entries of
+        // a multi-release JAR duplicate the base classes
+        if (name.endsWith("module-info.class")
+                || name.startsWith("META-INF/versions/")) {
+            return false;
+        }
+
         return true;
     }
 
