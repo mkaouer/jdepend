@@ -157,6 +157,70 @@ public class JarFileParserTest extends JDependTestCase {
         assertEquals(1, new JavaClassBuilder().buildClasses(jar).size());
     }
 
+    public void testMalformedEntryDoesNotDiscardArchive() throws IOException {
+
+        File jar = File.createTempFile("malformed", ".jar");
+        jar.deleteOnExit();
+
+        JarOutputStream out = new JarOutputStream(new FileOutputStream(jar));
+        try {
+            // attribute name index 0 is invalid: fails with an unchecked
+            // exception in the parser
+            out.putNextEntry(new ZipEntry("Unchecked.class"));
+            out.write(malformedClass(0, 0));
+            out.putNextEntry(new ZipEntry("NegativeLength.class"));
+            out.write(malformedClass(1, -1));
+            out.putNextEntry(new ZipEntry("Good.class"));
+            InputStream in = getClass().getResourceAsStream(
+                    "/jdepend/framework/ExampleInterface.class");
+            try {
+                int b;
+                while ((b = in.read()) != -1) {
+                    out.write(b);
+                }
+            } finally {
+                in.close();
+            }
+        } finally {
+            out.close();
+        }
+
+        assertEquals(1, new JavaClassBuilder().buildClasses(jar).size());
+    }
+
+    public void testNegativeAttributeLength() {
+        try {
+            new ClassFileParser().parse(
+                new java.io.ByteArrayInputStream(malformedClass(1, -1)));
+            fail("Should raise IOException");
+        } catch (IOException expected) {
+            assertTrue(true);
+        }
+    }
+
+    // a class file whose only attribute has the given name index and length
+    private byte[] malformedClass(int nameIndex, int length)
+            throws IOException {
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        java.io.DataOutputStream d = new java.io.DataOutputStream(bytes);
+        d.writeInt(0xCAFEBABE);
+        d.writeShort(0);
+        d.writeShort(52);
+        d.writeShort(2);          // constant pool: one UTF8 entry
+        d.writeByte(1);
+        d.writeUTF("x");
+        d.writeShort(0);          // access flags
+        d.writeShort(0);          // this class
+        d.writeShort(0);          // super class
+        d.writeShort(0);          // interfaces
+        d.writeShort(0);          // fields
+        d.writeShort(0);          // methods
+        d.writeShort(1);          // attributes
+        d.writeShort(nameIndex);
+        d.writeInt(length);
+        return bytes.toByteArray();
+    }
+
     public void testModuleDescriptor() throws IOException {
         // compiled from: module sample { exports p; }
         InputStream in = getClass().getResourceAsStream("/data/module-info.bin");

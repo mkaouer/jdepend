@@ -361,6 +361,9 @@ public class ClassFileParser extends AbstractParser {
         }
 
         int attributeLength = in.readInt();
+        if (attributeLength < 0) {
+            throw new IOException("Invalid attribute length: " + attributeLength);
+        }
         byte[] value = new byte[attributeLength];
         for (int b = 0; b < attributeLength; b++) {
             value[b] = in.readByte();
