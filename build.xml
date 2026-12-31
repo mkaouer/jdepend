@@ -24,16 +24,23 @@
   <property name="package.dir" location="${dist.dir}/${dist.name}"/>
 
   <property name="build.debug" value="true"/>
+  <property name="build.release" value="8"/>
+
+  <property name="lib.dir" location="lib"/>
 
   <path id="project.classpath">
     <pathelement location="${build.dir}"/>
   </path>
 
+  <!-- put the JUnit 4 and Hamcrest JARs in lib/ -->
+  <path id="test.classpath">
+    <path refid="project.classpath"/>
+    <fileset dir="${lib.dir}" includes="*.jar" erroronmissingdir="false"/>
+  </path>
+
   <target name="prepare">
     <tstamp />
     <mkdir dir="${build.dir}"/>
-    <available property="junit.available"
-               classname="junit.framework.TestCase"/>
   </target>
 
   <target name="compile" depends="prepare"
@@ -41,7 +48,8 @@
     <javac srcdir="${src.dir}"
            destdir="${build.dir}"
            debug="${build.debug}"
-           includeantruntime="false">
+           includeantruntime="false"
+           release="${build.release}">
       <classpath refid="project.classpath"/>
     </javac>
   </target>
@@ -51,33 +59,33 @@
     <javac srcdir="sample"
            destdir="${build.dir}"
            debug="${build.debug}"
-           includeantruntime="false">
+           includeantruntime="false"
+           release="${build.release}">
       <classpath refid="project.classpath"/>
     </javac>
   </target>
 
   <target name="compile-tests" depends="compile"
-          if="junit.available"
     description="Compiles the test code">
     <javac srcdir="${test.dir}"
            destdir="${build.dir}"
            debug="${build.debug}"
-           includeantruntime="false">
-      <classpath refid="project.classpath"/>
+           includeantruntime="false"
+           release="${build.release}">
+      <classpath refid="test.classpath"/>
     </javac>
     <copy todir="${build.dir}/data">
-      <fileset dir="${test.dir}/data" />
+      <fileset dir="${test.dir}/data" includes="*.bin,*.properties"/>
     </copy>
   </target>
 
   <target name="test" depends="compile-tests"
-          if="junit.available"
-          description="Runs all the tests (need to have JUnit available for instance using -lib junit-4.3.1.jar)">
+          description="Runs all the tests (needs the JUnit 4 and Hamcrest JARs in lib/)">
     <junit haltonfailure="yes" fork="yes">
       <test name="jdepend.framework.AllTests"/>
       <formatter type="plain" usefile="false"/>
       <sysproperty key="jdepend.home" value="${basedir}"/>
-      <classpath refid="project.classpath"/>
+      <classpath refid="test.classpath"/>
     </junit>
   </target>
 
